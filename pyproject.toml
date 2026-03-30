@@ -1,0 +1,37 @@
+#------------------------------------------------------------------------------
+# Copyright (c) Acoular Development Team.
+#------------------------------------------------------------------------------
+
+[project]
+name = "rotacoular"
+dynamic = ["version"]
+description = "Library for RotAcoular – Acoular add-on for rotation-specific algorithms"
+requires-python = ">=3.10,<3.14"
+authors = [
+    {name = "Acoular Development Team", email = "info@acoular.org"},
+]
+readme = "README.md"
+license = {file = "LICENSE"}
+keywords = [
+    "acoustics",
+    "beamforming",
+    "microphone array",
+    "rotating sound sources"
+]
+dependencies = [
+    'acoular>=25.01,<=26.01',
+]
+
+maintainers = [
+    {name = "Ennes Sarradj", email = "ennes.sarradj@tu-berlin.de"},
+    {name = "Gert Herold", email = "g.j.h@gmx.net"},
+    {name = "Mikolaj Czuchaj", email = "mikolaj.czuchaj@tu-berlin.de"},
+    {name = "Martin Szeponik", email = "martin.szeponik@tu-berlin.de"},
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "rotacoular/version.py"
