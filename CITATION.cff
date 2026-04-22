@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+title: RotAcoular – Acoular add-on for rotation-specific algorithms
+message: >-
+  If you use this software, please cite it using the metadata from this file.
+type: software
+authors:
+  - given-names: "Gert"
+    family-names: "Herold"
+    affiliation: "Deutsches Zentrum für Luft- und Raumfahrt e. V. (DLR)"
+    orcid: "https://orcid.org/0000-0001-5284-051X"
+  - given-names: "Martin"
+    family-names: "Szeponik"
+    affiliation: "Department of Engineering Acoustics, TU Berlin"
+  - given-names: "Mikolaj"
+    family-names: "Czuchaj"
+    affiliation: "Department of Engineering Acoustics, TU Berlin"
+    orcid: "https://orcid.org/0000-0001-8349-2570"
+  - given-names: "Art J. R."
+    family-names: "Pelling"
+    affiliation: "Department of Engineering Acoustics, TU Berlin"
+    orcid: "https://orcid.org/0000-0003-3228-6069"
+repository-code: "https://github.com/acoular/rotacoular"
+license: "BSD-3-Clause"
+contact:
+  - email: "info@acoular.org"
+    name: "Acoular Development Team"

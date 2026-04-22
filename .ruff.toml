@@ -1,0 +1,38 @@
+# Exclude a variety of commonly ignored directories.
+src = ["acoular"]
+exclude = ["tests/unsupported", "docs/source", ".git"]
+line-length = 120
+
+[lint]
+ignore = [
+    "C901", # do we want to measure code complexity -> TBD
+    "COM812", # conflict with ruff formatter
+    "ISC001", # conflict with ruff formatter
+    # D
+    "D401", # first line should be in imperative mood -> TBD
+    "F401", # explicit import (need to fix)
+    # Others
+    "T20", # will be fixed when logging is implemented
+    "SLF001", # should be fixed with issue: #225
+]
+
+[lint.flake8-import-conventions]
+banned-from  = ["numba", "numpy", "scipy.linalg"]
+[lint.flake8-import-conventions.aliases]
+acoular = "ac"
+numba = "nb"
+numpy = "np"
+"scipy.linalg" = "spla"
+"matplotlib.pyplot" = "plt"
+
+[lint.pycodestyle]
+ignore-overlong-task-comments = true
+max-doc-length = 100
+
+[lint.pydocstyle]
+convention = "numpy"  # Accepts: "google", "numpy", or "pep257".
+
+[format]
+quote-style = "single"
+docstring-code-format = true
+docstring-code-line-length = 120
