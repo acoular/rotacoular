@@ -10,13 +10,13 @@
     environments
     microphones
     fbeamform
-    tprocess    
+    tprocess
 """
 
 from .environments import (
     AxialRotatingFlowEnvironment,
     EnvironmentRot,
-    EnvironmentRotFlow,    
+    EnvironmentRotFlow,
 )
 
 from .fbeamform import (
@@ -25,16 +25,16 @@ from .fbeamform import (
 )
 
 from .grids import (
-    CircGrid, 
-    CircMesh, 
-    EqCircGrid, 
-    EqCircGrid3D, 
+    CircGrid,
+    CircMesh,
+    EqCircGrid,
+    EqCircGrid3D,
     GridMesh,
 )
 
 
 from .microphones import (
-    MicGeomCirc, 
+    MicGeomCirc,
     MicRing,
 )
 
@@ -52,12 +52,12 @@ from .tprocess import (
     RotationalSpeed,
 )
 
-from.trajectory import (
+from .trajectory import (
     AngleTrajectory,
     TrajectoryAnglesFromTrigger,
 )
 
 from .trigger import (
-    Trigger, 
+    Trigger,
     FeatureTrigger,
 )
