@@ -5,8 +5,8 @@
 [project]
 name = "rotacoular"
 dynamic = ["version"]
-description = "Library for RotAcoular – Acoular add-on for rotation-specific algorithms"
-requires-python = ">=3.10,<3.14"
+description = "RotAcoular – Acoular add-on for rotation-specific algorithms"
+requires-python = ">=3.11,<3.15"
 authors = [
     {name = "Acoular Development Team", email = "info@acoular.org"},
 ]
@@ -18,16 +18,37 @@ keywords = [
     "microphone array",
     "rotating sound sources"
 ]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Education",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Physics",
+    "License :: OSI Approved :: BSD License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
 dependencies = [
     'acoular>=25.01,<=26.01',
 ]
-
 maintainers = [
+    {name = "Art Pelling", email = "a.pelling@tu-berlin.de"},
     {name = "Ennes Sarradj", email = "ennes.sarradj@tu-berlin.de"},
     {name = "Gert Herold", email = "g.j.h@gmx.net"},
-    {name = "Mikolaj Czuchaj", email = "mikolaj.czuchaj@tu-berlin.de"},
     {name = "Martin Szeponik", email = "martin.szeponik@tu-berlin.de"},
+    {name = "Mikolaj Czuchaj", email = "mikolaj.czuchaj@tu-berlin.de"},
 ]
+
+[dependency-groups]
+lint = ["ruff==0.14.2"]
+
+dev = [
+    {include-group = "lint"},
+]
+
+[project.urls]
+repository = "https://github.com/acoular/acoular"
 
 [build-system]
 requires = ["hatchling"]
