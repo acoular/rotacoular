@@ -36,7 +36,7 @@ class Trigger(TimeOut):
     threshold = Float(1.0)
 
     #: Array that holds the indeces of the trigger instants. Read-only.
-    trigger_data = Property(depends_on=["source.digest", "threshold", "min_trig_dist"])
+    trigger_data = Property(depends_on=['source.digest', 'threshold', 'min_trig_dist'])
 
     #: Minimum allowable trigger distance in seconds (think 1/(2*expected_rotational_speed))
     #: Defaults to 1/100 s
@@ -46,9 +46,7 @@ class Trigger(TimeOut):
     num_trig_per_rev = Int(1)
 
     # internal identifier
-    digest = Property(
-        depends_on=["source.digest", "threshold", "min_trig_dist", "num_trig_per_rev"]
-    )
+    digest = Property(depends_on=['source.digest', 'threshold', 'min_trig_dist', 'num_trig_per_rev'])
 
     @cached_property
     def _get_digest(self):
@@ -60,7 +58,7 @@ class Trigger(TimeOut):
         pm = sign(self.threshold)
 
         # get all samples which surpasse the threshold
-        peak_loc = array([], dtype="int")  # all indices which surpass the threshold
+        peak_loc = array([], dtype='int')  # all indices which surpass the threshold
 
         d_samples = 0
         for trigger_signal in self.source.result(num):
@@ -70,19 +68,17 @@ class Trigger(TimeOut):
             d_samples += num
 
         # calculate differences between found peaks
-        d_peak = peak_loc - append(
-            -self.min_trig_dist * self.sample_freq, peak_loc[:-1]
-        )
+        d_peak = peak_loc - append(-self.min_trig_dist * self.sample_freq, peak_loc[:-1])
 
         # only keep those peaks that are far enough from each other
         peak_loc = peak_loc[d_peak > self.min_trig_dist * self.sample_freq]
         if peak_loc.size <= 1:
-            warn("Not enough trigger info: %s" % str(peak_loc), Warning, stacklevel=2)
+            warn('Not enough trigger info: %s' % str(peak_loc), Warning, stacklevel=2)
 
         return peak_loc[:: self.num_trig_per_rev]
 
     def result(self, num):
-        msg = "result method not implemented yet! Data from source will be passed without transformation."
+        msg = 'result method not implemented yet! Data from source will be passed without transformation.'
         warn(msg, Warning, stacklevel=2)
         yield from self.source.result(num)
 
@@ -144,12 +140,12 @@ class FeatureTrigger(Trigger):
     #: is above/below the pos/neg threshold.
     #:
     #: Default is 'dirac'.
-    trigger_type = Trait("dirac", "rect")
+    trigger_type = Trait('dirac', 'rect')
 
     #: Identifier which peak to consider, if there are multiple peaks in one hunk
     #: (see :attr:`~acoular.tprocess.Trigger.hunk_length`). Default is to 'extremum',
     #: in which case the extremal peak (maximum if threshold > 0, minimum if threshold < 0) is considered.
-    multiple_peaks_in_hunk = Trait("extremum", "first")
+    multiple_peaks_in_hunk = Trait('extremum', 'first')
 
     #: Tuple consisting of 3 entries:
     #:
@@ -160,24 +156,24 @@ class FeatureTrigger(Trigger):
     #: 3.: -minimum of number of samples between adjacent trigger samples
     trigger_data = Property(
         depends_on=[
-            "source.digest",
-            "threshold",
-            "max_variation_of_duration",
-            "hunk_length",
-            "trigger_type",
-            "multiple_peaks_in_hunk",
+            'source.digest',
+            'threshold',
+            'max_variation_of_duration',
+            'hunk_length',
+            'trigger_type',
+            'multiple_peaks_in_hunk',
         ]
     )
 
     # internal identifier
     digest = Property(
         depends_on=[
-            "source.digest",
-            "threshold",
-            "max_variation_of_duration",
-            "hunk_length",
-            "trigger_type",
-            "multiple_peaks_in_hunk",
+            'source.digest',
+            'threshold',
+            'max_variation_of_duration',
+            'hunk_length',
+            'trigger_type',
+            'multiple_peaks_in_hunk',
         ]
     )
 
@@ -188,14 +184,12 @@ class FeatureTrigger(Trigger):
     @cached_property
     def _get_trigger_data(self):
         self._check_trigger_existence()
-        triggerFunc = {"dirac": self._trigger_dirac, "rect": self._trigger_rect}[
-            self.trigger_type
-        ]
+        triggerFunc = {'dirac': self._trigger_dirac, 'rect': self._trigger_rect}[self.trigger_type]
         nSamples = 2048  # number samples for result-method of source
         threshold = self._threshold(nSamples)
 
         # get all samples which surpasse the threshold
-        peakLoc = array([], dtype="int")  # all indices which surpasse the threshold
+        peakLoc = array([], dtype='int')  # all indices which surpasse the threshold
         triggerData = array([])
         x0 = []
         dSamples = 0
@@ -209,9 +203,7 @@ class FeatureTrigger(Trigger):
             dSamples += nSamples
             x0 = triggerSignal[-1]
         if len(peakLoc) <= 1:
-            raise Exception(
-                "Not enough trigger info. Check *threshold* sign and value!"
-            )
+            raise Exception('Not enough trigger info. Check *threshold* sign and value!')
 
         peakDist = peakLoc[1:] - peakLoc[:-1]
         maxPeakDist = max(peakDist)  # approximate distance between the revolutions
@@ -224,17 +216,15 @@ class FeatureTrigger(Trigger):
         while len(multiplePeaksWithinHunk) > 0:
             peakLocHelp = multiplePeaksWithinHunk[0]
             indHelp = [peakLocHelp, peakLocHelp + 1]
-            if self.multiple_peaks_in_hunk == "extremum":
+            if self.multiple_peaks_in_hunk == 'extremum':
                 values = triggerData[indHelp]
                 deleteInd = indHelp[argmin(abs(values))]
-            elif self.multiple_peaks_in_hunk == "first":
+            elif self.multiple_peaks_in_hunk == 'first':
                 deleteInd = indHelp[1]
             peakLoc = delete(peakLoc, deleteInd)
             triggerData = delete(triggerData, deleteInd)
             peakDist = peakLoc[1:] - peakLoc[:-1]
-            multiplePeaksWithinHunk = flatnonzero(
-                peakDist < self.hunk_length * maxPeakDist
-            )
+            multiplePeaksWithinHunk = flatnonzero(peakDist < self.hunk_length * maxPeakDist)
 
         # check whether distances between peaks are evenly distributed
         meanDist = mean(peakDist)
@@ -242,9 +232,9 @@ class FeatureTrigger(Trigger):
         faultyInd = flatnonzero(diffDist > self.max_variation_of_duration * meanDist)
         if faultyInd.size != 0:
             warn(
-                "In Trigger-Identification: The distances between the peaks "
-                "(and therefor the lengths of the revolutions) vary too much "
-                "(check samples %s)." % str(peakLoc[faultyInd]),
+                'In Trigger-Identification: The distances between the peaks '
+                '(and therefor the lengths of the revolutions) vary too much '
+                '(check samples %s).' % str(peakLoc[faultyInd]),
                 Warning,
                 stacklevel=2,
             )
@@ -269,7 +259,7 @@ class FeatureTrigger(Trigger):
         return indPeaks
 
     def _threshold(self, nSamples):
-        if self.threshold == None:  # take a guessed threshold
+        if self.threshold is None:  # take a guessed threshold
             # get max and min values of whole trigger signal
             maxVal = -inf
             minVal = inf
@@ -287,8 +277,7 @@ class FeatureTrigger(Trigger):
             argInd = argmax(abs(maxTriggerHelp))
             thresh = maxTriggerHelp[argInd] * 0.75  # 0.75 for 75% of max trigger signal
             warn(
-                "No threshold was passed. An estimated threshold of %s is assumed."
-                % thresh,
+                'No threshold was passed. An estimated threshold of %s is assumed.' % thresh,
                 Warning,
                 stacklevel=2,
             )
@@ -299,8 +288,5 @@ class FeatureTrigger(Trigger):
     def _check_trigger_existence(self):
         nChannels = self.source.num_channels
         if not nChannels == 1:
-            raise Exception(
-                "Trigger signal must consist of ONE channel, instead %s channels are given!"
-                % nChannels
-            )
+            raise Exception('Trigger signal must consist of ONE channel, instead %s channels are given!' % nChannels)
         return 0

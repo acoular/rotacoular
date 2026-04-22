@@ -61,53 +61,51 @@ class CircGrid(Grid):
     """
 
     #: Inner radius of the grid; defaults to 0.1.
-    r_min = Float(0.1, desc="inner radius")
+    r_min = Float(0.1, desc='inner radius')
 
     #: Outer radius of the grid; defaults to 1.
-    r_max = Float(1.0, desc="outer radius")
+    r_max = Float(1.0, desc='outer radius')
 
     #: Minimum/starting angle of the grid; defaults to 0.0.
-    phi_min = Float(0.0, desc="minimum  phi-value")
+    phi_min = Float(0.0, desc='minimum  phi-value')
 
     #: Maximum angle of the grid; defaults to 360.
-    phi_max = Float(360.0, desc="maximum  phi-value")
+    phi_max = Float(360.0, desc='maximum  phi-value')
 
     #: Position on z-axis; defaults to 1.0.
-    z = Float(1.0, desc="position on z-axis")
+    z = Float(1.0, desc='position on z-axis')
 
     #: Increment in r-direction, defaults to 0.1.
-    dr = Float(0.1, desc="step size in r direction")
+    dr = Float(0.1, desc='step size in r direction')
 
     #: Increment in phi-direction, defaults to 4.0.
-    dphi = Float(4.0, desc="step size in phi direction")
+    dphi = Float(4.0, desc='step size in phi direction')
 
     #: Number of grid points along r; is set automatically.
-    nrsteps = Property(desc="number of grid points along r")
+    nrsteps = Property(desc='number of grid points along r')
 
     #: Number of grid points along phi; is set automatically.
-    nphisteps = Property(desc="number of grid points along phi")
+    nphisteps = Property(desc='number of grid points along phi')
 
     # internal identifier
-    digest = Property(
-        depends_on=["r_min", "r_max", "phi_min", "phi_max", "z", "dr", "dphi"]
-    )
+    digest = Property(depends_on=['r_min', 'r_max', 'phi_min', 'phi_max', 'z', 'dr', 'dphi'])
 
-    @property_depends_on("nrsteps, nphisteps")
+    @property_depends_on('nrsteps, nphisteps')
     def _get_size(self):
         return self.nrsteps * self.nphisteps
 
-    @property_depends_on("nrsteps, nphisteps")
+    @property_depends_on('nrsteps, nphisteps')
     def _get_shape(self):
         return (self.nrsteps, self.nphisteps)
 
-    @property_depends_on("r_min, r_max, dr")
+    @property_depends_on('r_min, r_max, dr')
     def _get_nrsteps(self):
         i = abs(self.dr)
         if i != 0:
             return int(round((abs(self.r_max - self.r_min) + i) / i))
         return 1
 
-    @property_depends_on("phi_min, phi_max, dphi")
+    @property_depends_on('phi_min, phi_max, dphi')
     def _get_nphisteps(self):
         diff = self.phi_max - self.phi_min
         i = abs(self.dphi)
@@ -186,9 +184,9 @@ class CircGrid(Grid):
             co-ordinates from an array with the same shape as the grid.
         """
         if r < self.r_min or r > self.r_max:
-            raise (ValueError, "r-value out of range")
+            raise (ValueError, 'r-value out of range')
         if phi < self.phi_min or phi > self.phi_max:
-            raise (ValueError, "phi-value out of range")
+            raise (ValueError, 'phi-value out of range')
         ri = int((r - self.r_min) / self.dr + 0.5)
         phii = int((phi - self.phi_min) / self.dphi + 0.5) % self.nphisteps
         return ri, phii
@@ -239,9 +237,7 @@ class CircGrid(Grid):
 
             if phii2 < phii1:
                 # sector passes grid border, split the indices
-                return s_[ri1 : ri2 + 1], array(
-                    range(phii1, self.nphisteps) + range(0, phii2 + 1)
-                )
+                return s_[ri1 : ri2 + 1], array(range(phii1, self.nphisteps) + range(0, phii2 + 1))
             else:
                 return s_[ri1 : ri2 + 1], s_[phii1 : phii2 + 1]
 
@@ -262,19 +258,19 @@ class CircMesh(HasPrivateTraits):
     """
 
     #: :class:`CircGrid` object that defines the grid geometry.
-    grid = Trait(CircGrid, desc="beamforming grid")
+    grid = Trait(CircGrid, desc='beamforming grid')
 
     #: The map containing the beamformer output
-    map_in = CArray(desc="beamformer output map")
+    map_in = CArray(desc='beamformer output map')
 
     #: The mesh for the x values.
-    X = Property(desc="X mesh")
+    X = Property(desc='X mesh')
 
     #: The mesh for y values.
-    Y = Property(desc="Y mesh")
+    Y = Property(desc='Y mesh')
 
     #: The mesh for the soundmap.
-    MAP = Property(desc="Map mesh")
+    MAP = Property(desc='Map mesh')
 
     def _get_X(self):
         gsh = self.grid.shape
@@ -328,15 +324,15 @@ class GridMesh(HasPrivateTraits):
     """
 
     #: :class:`~acoular.grids.Grid`-derived object that defines the grid geometry.
-    grid = Trait(Grid, desc="beamforming grid")
+    grid = Trait(Grid, desc='beamforming grid')
 
     #: The map containing the beamformer output.
-    map_in = CArray(desc="beamformer output map")
+    map_in = CArray(desc='beamformer output map')
     #: Meshed grid and data, returns (X, Y, MAP).
-    XYMAP = Property(desc="Map mesh")
+    XYMAP = Property(desc='Map mesh')
 
     #: The step size for interpolated grid resolution, defaults to 0.1.
-    increment = Float(0.1, desc="step size")
+    increment = Float(0.1, desc='step size')
 
     def _get_XYMAP(self):
         # Interpolate using delaunay triangularization
@@ -372,29 +368,29 @@ class EqCircGrid(Grid):
     """
 
     #: Inner radius, defaults to 0.0.
-    r_min = Float(0.0, desc="inner radius")
+    r_min = Float(0.0, desc='inner radius')
 
     #: Outer radius, defaults to 1.0.
-    r_max = Float(1.0, desc="outer radius")
+    r_max = Float(1.0, desc='outer radius')
 
     #: The increment in r- and phi- direction (both in m), defaults to 0.1.
-    increment = Float(0.1, desc="step size")
+    increment = Float(0.1, desc='step size')
 
     #: Position on z-axis, defaults to 1.0.
-    z = Float(1.0, desc="position on z-axis")
+    z = Float(1.0, desc='position on z-axis')
 
     #: minx/max values of the grid
-    extent = Property(desc="Extent of the grid")
+    extent = Property(desc='Extent of the grid')
 
     #: Number of grid points, will be calculated automatically.
-    nsteps = Property(desc="number of grid points")
+    nsteps = Property(desc='number of grid points')
 
     #: Grid polar positions as (3, :attr:`size`) array of floats;
     #: readonly.
-    polar_pos = Property(desc="r, phi, z positions of grid points")
+    polar_pos = Property(desc='r, phi, z positions of grid points')
 
     # internal identifier
-    digest = Property(depends_on=["r_min", "r_max", "z", "increment"])
+    digest = Property(depends_on=['r_min', 'r_max', 'z', 'increment'])
 
     # traits_view = View(
     #         [
@@ -405,7 +401,7 @@ class EqCircGrid(Grid):
     #         ]
     #     )
 
-    @property_depends_on("r_min, r_max, increment")
+    @property_depends_on('r_min, r_max, increment')
     def _get_nsteps(self):
         if self.r_min <= self.increment / pi:
             self.r_min = 0
@@ -417,11 +413,11 @@ class EqCircGrid(Grid):
             return n
         return 1
 
-    @property_depends_on("nsteps")
+    @property_depends_on('nsteps')
     def _get_size(self):
         return self.nsteps
 
-    @property_depends_on("nsteps")
+    @property_depends_on('nsteps')
     def _get_shape(self):
         return (self.nsteps,)
 
@@ -431,7 +427,7 @@ class EqCircGrid(Grid):
             self.r_min = 0
         return digest(self)
 
-    @property_depends_on("rmax")
+    @property_depends_on('rmax')
     def _get_extent(self):
         return (-self.r_max, self.r_max, -self.r_max, self.r_max)
 
@@ -481,11 +477,11 @@ class EqCircGrid(Grid):
                 ind += n
         return xpos
 
-    @property_depends_on(["r_min", "r_max", "z", "increment"])
+    @property_depends_on(['r_min', 'r_max', 'z', 'increment'])
     def _get_pos(self):
         return self.get_positions(polar=False)
 
-    @property_depends_on(["r_min", "r_max", "z", "increment"])
+    @property_depends_on(['r_min', 'r_max', 'z', 'increment'])
     def _get_polar_pos(self):
         return self.get_positions(polar=True)
 
@@ -510,9 +506,9 @@ class EqCircGrid(Grid):
         if self.r_min <= self.increment / pi:
             self.r_min = 0
         if r < self.r_min or r > self.r_max:
-            raise (ValueError, "r-value out of range")
+            raise (ValueError, 'r-value out of range')
         if phi < self.phi_min or phi > self.phi_max:
-            raise (ValueError, "phi-value out of range")
+            raise (ValueError, 'phi-value out of range')
         xpos = self.pos
         x = r * cos(phi / 180.0 * pi)
         y = r * sin(phi / 180.0 * pi)
@@ -583,15 +579,15 @@ class EqCircGrid3D(EqCircGrid):
     """
 
     #: Minimum z value, defaults to -1.
-    z_min = Float(-1.0, desc="minimum z value")
+    z_min = Float(-1.0, desc='minimum z value')
 
     #: Maximum z value, defaults to 1.
-    z_max = Float(1.0, desc="maximum z value")
+    z_max = Float(1.0, desc='maximum z value')
 
-    border = Trait("sloppy", "strict", desc="whether rmax really should be the limit")
+    border = Trait('sloppy', 'strict', desc='whether rmax really should be the limit')
 
     #: Position on z-axis, defaults to center of grid
-    z = Float(desc="position on z-axis")
+    z = Float(desc='position on z-axis')
 
     def _z_default(self):
         return (self.z_min + self.z_max) / 2.0
@@ -601,25 +597,23 @@ class EqCircGrid3D(EqCircGrid):
     #: increment parameters is set last replaces the other.
     #: If dz is to differ from increment it has to be set separately from it
     #: afterwards.
-    dz = Float(desc="step size")
+    dz = Float(desc='step size')
 
     def _dz_default(self):
         return self.increment
 
-    @on_trait_change("increment")
+    @on_trait_change('increment')
     def reset_dz(self):
         self.dz = self.increment
 
     #: Number of grid points in r-phi plane, will be calculated automatically.
-    nsteps = Property(desc="number of grid points in r-phi plane")
+    nsteps = Property(desc='number of grid points in r-phi plane')
 
     #: Number of grid points along z, will be calculated automatically.
-    nzsteps = Property(desc="number of grid points along z")
+    nzsteps = Property(desc='number of grid points along z')
 
     # internal identifier
-    digest = Property(
-        depends_on=["r_min", "r_max", "z_min", "z_max", "increment", "dz"]
-    )
+    digest = Property(depends_on=['r_min', 'r_max', 'z_min', 'z_max', 'increment', 'dz'])
 
     # traits_view = View(
     #         [
@@ -630,7 +624,7 @@ class EqCircGrid3D(EqCircGrid):
     #         ]
     #     )
 
-    @property_depends_on("r_min, r_max, increment")
+    @property_depends_on('r_min, r_max, increment')
     def _get_nsteps(self):
         if self.r_min <= self.increment / pi:
             self.r_min = 0
@@ -639,7 +633,7 @@ class EqCircGrid3D(EqCircGrid):
             n = 0
 
             (r1, r2) = (self.r_min, self.r_max)
-            if self.border == "sloppy":
+            if self.border == 'sloppy':
                 radii = arange(r1, r2 + i, i)
             else:  # self.border =='strict':
                 ni = int(round((r2 - r1) / i)) + 1
@@ -650,18 +644,18 @@ class EqCircGrid3D(EqCircGrid):
             return n
         return 1
 
-    @property_depends_on("z_min, z_max, dz")
+    @property_depends_on('z_min, z_max, dz')
     def _get_nzsteps(self):
         i = abs(self.dz)
         if i != 0:
             return int(round((abs(self.z_max - self.z_min) + i) / i))
         return 1
 
-    @property_depends_on("nzsteps, nsteps")
+    @property_depends_on('nzsteps, nsteps')
     def _get_size(self):
         return self.nzsteps * self.nsteps
 
-    @property_depends_on("nzsteps, nsteps")
+    @property_depends_on('nzsteps, nsteps')
     def _get_shape(self):
         return (self.nzsteps, self.nsteps)
 
@@ -694,7 +688,7 @@ class EqCircGrid3D(EqCircGrid):
         r1 = self.r_min
         r2 = self.r_max
 
-        if self.border == "sloppy":
+        if self.border == 'sloppy':
             radii = arange(r1, r2 + i, i)
         else:  # self.border =='strict':
             ni = int(round((r2 - r1) / i)) + 1
@@ -727,11 +721,11 @@ class EqCircGrid3D(EqCircGrid):
 
         return xpos
 
-    @property_depends_on(["r_min", "r_max", "z_min", "z_max", "border", "increment"])
+    @property_depends_on(['r_min', 'r_max', 'z_min', 'z_max', 'border', 'increment'])
     def _get_pos(self):
         return self.get_positions(polar=False)
 
-    @property_depends_on(["r_min", "r_max", "z_min", "z_max", "border", "increment"])
+    @property_depends_on(['r_min', 'r_max', 'z_min', 'z_max', 'border', 'increment'])
     def _get_polar_pos(self):
         return self.get_positions(polar=True)
 
@@ -757,11 +751,11 @@ class EqCircGrid3D(EqCircGrid):
         if self.r_min <= self.increment / pi:
             self.r_min = 0
         if r < self.r_min or r > self.r_max:
-            raise (ValueError, "r-value out of range")
+            raise (ValueError, 'r-value out of range')
         if phi < self.phi_min or phi > self.phi_max:
-            raise (ValueError, "phi-value out of range")
+            raise (ValueError, 'phi-value out of range')
         if z < self.z_min or z > self.z_max:
-            raise (ValueError, "z-value out of range")
+            raise (ValueError, 'z-value out of range')
         xpos = self.pos
         x = r * cos(phi / 180.0 * pi)
         y = r * sin(phi / 180.0 * pi)

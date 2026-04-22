@@ -38,16 +38,16 @@ class MicRing(HasPrivateTraits):
     """
 
     #: List of microphone channels in the ring in anti-clockwise order.
-    mics = List(desc="list of microphones in this ring")
+    mics = List(desc='list of microphones in this ring')
 
     #: Radius of the ring.
-    r = Float(desc="radius of ring")
+    r = Float(desc='radius of ring')
 
     #: Angle of the first microphone in :attr:`mics` list in degrees.
-    phi0 = Float(desc="angle of first mic in ring")
+    phi0 = Float(desc='angle of first mic in ring')
 
     #: Axial position of the microphone ring.
-    z = Float(desc="z position of ring")
+    z = Float(desc='z position of ring')
 
 
 class MicGeomCirc(MicGeom):
@@ -66,7 +66,7 @@ class MicGeomCirc(MicGeom):
     # internal identifier
     digest = Property(
         depends_on=[
-            "pos",
+            'pos',
         ]
     )
 
@@ -75,20 +75,20 @@ class MicGeomCirc(MicGeom):
     #: If a compatible xml file containing a circular microphone geometry is given, the list will be generated automatically.
     #: It can, however also generated using scripts
     #: (then :attr:`micindex` also has to be set).
-    ringlist = List(desc="list of microphone rings and their properties")
+    ringlist = List(desc='list of microphone rings and their properties')
 
     #: List that gives the indices of channels that should not be considered.
     #: Is set automatically depending on :attr:`micindex`.
     invalid_channels = Property(
         depends_on=[
-            "mic_index",
+            'mic_index',
         ],
-        desc="list of invalid channels",
+        desc='list of invalid channels',
     )
 
     #: Array containing microphone indices in ring-wise order.
     #: Is set automatically when geometry is read from file.
-    mic_index = CArray(desc="indices of mics in ring-wise order as read from file")
+    mic_index = CArray(desc='indices of mics in ring-wise order as read from file')
 
     #: List to translate absolute mic_index to relative (for use
     #: with mpos after removing invalids). Is set automatically.
@@ -96,10 +96,10 @@ class MicGeomCirc(MicGeom):
     #: Usage: ``mpos[:,self.indices[self.ringlist[iring].mics[imic]]]``
     indices = Property(
         depends_on=[
-            "mic_index",
+            'mic_index',
         ],
-        desc="list to translate absolute mic_index to relative (for use \
-with mpos after removing invalids)",
+        desc='list to translate absolute mic_index to relative (for use \
+with mpos after removing invalids)',
     )
     # usage: mpos[:,self.indices[self.ringlist[iring].mics[imic]]]
     # (^ to get translated results)
@@ -127,7 +127,7 @@ with mpos after removing invalids)",
     def _get_num_mics(self):
         return self.mic_index.shape[0]
 
-    @on_trait_change("file")
+    @on_trait_change('file')
     def _import_mpos(self):
         """
         Import the microphone positions from .xml file.
@@ -135,9 +135,9 @@ with mpos after removing invalids)",
         """
         if not path.isfile(self.file):
             # no file there
-            self.pos_total = array([], "d")
+            self.pos_total = array([], 'd')
             # self.num_mics = 0
-            print("\nGeometry file (", self.basename, ". xml ) not found!\n")
+            print('\nGeometry file (', self.basename, '. xml ) not found!\n')
             return
 
         # open the xml file
@@ -145,18 +145,18 @@ with mpos after removing invalids)",
         self.ringlist = []
 
         # create the list of rings with microphones
-        for el in doc.getElementsByTagName("pos"):
+        for el in doc.getElementsByTagName('pos'):
             self.ringlist.append(
                 MicRing(
-                    mics=[int(a) for a in el.getAttribute("miclist").split()],
-                    r=float(el.getAttribute("r")),
-                    phi0=float(el.getAttribute("phi0")),
-                    z=float(el.getAttribute("z")),
+                    mics=[int(a) for a in el.getAttribute('miclist').split()],
+                    r=float(el.getAttribute('r')),
+                    phi0=float(el.getAttribute('phi0')),
+                    z=float(el.getAttribute('z')),
                 )
             )
         self.set_mpos()
 
-    @on_trait_change("ringlist")
+    @on_trait_change('ringlist')
     def set_mpos(self):
         # list of index positions of mics (in data file)...
         num_rings = len(self.ringlist)  # how many rings?
@@ -164,14 +164,12 @@ with mpos after removing invalids)",
 
         if len(mic_index) != len(set(mic_index)):
             # duplicates in list?
-            self.mpos_tot = array([], "d")
-            print("\nThere are duplicates in the microphone list.")
-            print("Please check geometry file (", self.basename, ". xml )!\n")
+            self.mpos_tot = array([], 'd')
+            print('\nThere are duplicates in the microphone list.')
+            print('Please check geometry file (', self.basename, '. xml )!\n')
             return
 
-        num_rmics = array(
-            [len(self.ringlist[a].mics) for a in range(num_rings)]
-        )  # how many mics in each ring?
+        num_rmics = array([len(self.ringlist[a].mics) for a in range(num_rings)])  # how many mics in each ring?
 
         rphiz = zeros((max(mic_index) + 1, 3))
 
@@ -179,12 +177,7 @@ with mpos after removing invalids)",
             for imic in range(num_rmics[iring]):  # calculate polar coords...
                 rphiz[self.ringlist[iring].mics[imic], :] = [
                     self.ringlist[iring].r,
-                    (
-                        (self.ringlist[iring].phi0 + imic * 360.0 / num_rmics[iring])
-                        % 360.0
-                    )
-                    * pi
-                    / 180.0,
+                    ((self.ringlist[iring].phi0 + imic * 360.0 / num_rmics[iring]) % 360.0) * pi / 180.0,
                     self.ringlist[iring].z,
                 ]
 
@@ -195,6 +188,6 @@ with mpos after removing invalids)",
                 rphiz[:, 0] * sin(rphiz[:, 1]),
                 rphiz[:, 2],
             ],
-            "d",
+            'd',
         )
         self.mic_index = mic_index

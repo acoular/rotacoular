@@ -13,7 +13,6 @@
     PowerSpectraDR
 """
 
-
 import numpy as np
 
 from traits.api import Int, Property, cached_property, property_depends_on
@@ -69,23 +68,18 @@ class PowerSpectra(acPowerSpectra):
 
         for data in self._get_source_data():
             ft = fft_func(data * wind, None, 0).astype(self.precision)
-            calcCSM(
-                csm_upper, ft
-            )  # only upper triangular part of matrix is calculated (for speed reasons)
+            calcCSM(csm_upper, ft)  # only upper triangular part of matrix is calculated (for speed reasons)
 
         # create the full csm matrix via transposing and complex conj.
         csm_lower = csm_upper.conj().transpose(0, 2, 1)
-        [
-            np.fill_diagonal(csm_lower[cntFreq, :, :], 0)
-            for cntFreq in range(csm_lower.shape[0])
-        ]
+        [np.fill_diagonal(csm_lower[cntFreq, :, :], 0) for cntFreq in range(csm_lower.shape[0])]
         csm = csm_lower + csm_upper
         # onesided spectrum: multiplication by 2.0=sqrt(2)^2
         return csm * (2.0 / self.block_size / weight / self.num_blocks)
 
     #: --------------------------------
     # TODO: This should be done by checking source.dtype or so in the future
-    source_isreal = Property(desc="check if source type is real")
+    source_isreal = Property(desc='check if source type is real')
 
     @cached_property
     def _get_source_isreal(self):
@@ -115,17 +109,17 @@ class PowerSpectra(acPowerSpectra):
 
 class PowerSpectraDR(PowerSpectra):
     #: Number of iterations for CSM approximation.
-    n_iter = Int(50, desc="number of iterations for CSM approximation")
+    n_iter = Int(50, desc='number of iterations for CSM approximation')
 
     # internal identifier
     digest = Property(
         depends_on=[
-            "source.digest",
-            "block_size",
-            "window",
-            "overlap",
-            "precision",
-            "n_iter",
+            'source.digest',
+            'block_size',
+            'window',
+            'overlap',
+            'precision',
+            'n_iter',
         ],
     )
 
@@ -133,7 +127,7 @@ class PowerSpectraDR(PowerSpectra):
     def _get_digest(self):
         return digest(self)
 
-    @property_depends_on("digest")
+    @property_depends_on('digest')
     def _get_csm(self):
         # my csm recon algo
         # csm = self.calc_csm()

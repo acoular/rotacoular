@@ -14,7 +14,6 @@
 
 # imports from other packages
 
-
 from numpy import (
     append,
     arange,
@@ -55,61 +54,61 @@ class SteeringVectorInduct(SteeringVector):
     ret_source_strength = Bool(False)
 
     #: Radius of the duct
-    ra = Float(1.0, desc="duct radius")
+    ra = Float(1.0, desc='duct radius')
 
     #: The Mach number in z-direction, defaults to 0.
-    ma = Float(0.0, desc="flow mach number in z-direction")
+    ma = Float(0.0, desc='flow mach number in z-direction')
 
     #: Revolutions per minute of the array; negative values for
     #: clockwise rotation; defaults to 0."
     rpm = Float(
         0.0,
-        desc="revolutions per minute of the virtual array; negative values for clockwise rotation",
+        desc='revolutions per minute of the virtual array; negative values for clockwise rotation',
     )
 
     #: Cut-on ratio above which to take into account mode;
     #: only within limits of mmax, nmax
-    threshold = Float(0.8, desc="cut-on ratio threshold")
+    threshold = Float(0.8, desc='cut-on ratio threshold')
 
-    mmax = Int(150, desc="max. radial mode order (+-)")
+    mmax = Int(150, desc='max. radial mode order (+-)')
 
-    nmax = Int(30, desc="max. azimuthal mode order")
+    nmax = Int(30, desc='max. azimuthal mode order')
 
     #: zeros of the Bessel function
     sigma = Property(
-        depends_on=["mmax", "nmax"],
+        depends_on=['mmax', 'nmax'],
     )
 
     # internal identifier
     digest = Property(
         depends_on=[
-            "steer_type",
-            "env.digest",
-            "grid.digest",
-            "mics.digest",
-            "_ref",
-            "ra",
-            "ma",
-            "rpm",
-            "threshold",
-            "mmax",
-            "nmax",
+            'steer_type',
+            'env.digest',
+            'grid.digest',
+            'mics.digest',
+            '_ref',
+            'ra',
+            'ma',
+            'rpm',
+            'threshold',
+            'mmax',
+            'nmax',
         ]
     )
 
     # internal identifier, use for inverse methods, excluding steering vector type
     inv_digest = Property(
         depends_on=[
-            "env.digest",
-            "grid.digest",
-            "mics.digest",
-            "_ref",
-            "ra",
-            "ma",
-            "rpm",
-            "threshold",
-            "mmax",
-            "nmax",
+            'env.digest',
+            'grid.digest',
+            'mics.digest',
+            '_ref',
+            'ra',
+            'ma',
+            'rpm',
+            'threshold',
+            'mmax',
+            'nmax',
         ]
     )
 
@@ -121,9 +120,7 @@ class SteeringVectorInduct(SteeringVector):
         """
         convert (x,y,-z) to (r, phi, z)
         """
-        return array(
-            [sqrt(xpos[0] ** 2 + xpos[1] ** 2), arctan2(xpos[1], xpos[0]), -xpos[2]]
-        )
+        return array([sqrt(xpos[0] ** 2 + xpos[1] ** 2), arctan2(xpos[1], xpos[0]), -xpos[2]])
 
     @cached_property
     def _get_sigma(self):
@@ -152,9 +149,7 @@ class SteeringVectorInduct(SteeringVector):
         """
         Returns array of shape (2*mmax+1, nmax+1). For correct indexing substract mmax from first index.
         """
-        sigma = append(
-            self.sigma[1:][::-1], self.sigma, axis=0
-        )  # to get m-index subtract mmax
+        sigma = append(self.sigma[1:][::-1], self.sigma, axis=0)  # to get m-index subtract mmax
         Omega = self.rpm / 60.0 * 2 * pi  # rotation in rad/s
         mshape = sigma.shape[0]
         m = (arange(mshape) - self.mmax)[:, newaxis]
@@ -191,7 +186,7 @@ class SteeringVectorInduct(SteeringVector):
         mn = nonzero(self.cuton_ratio(c, freq) >= self.threshold)
 
         ra = self.ra
-        p_i = zeros((gp.shape[1], mp.shape[1]), dtype="complex128")
+        p_i = zeros((gp.shape[1], mp.shape[1]), dtype='complex128')
         # p_0 = zeros((gpos.shape[1],1), dtype = 'complex128')
         for mm, n in zip(*mn):
             m_pm = mm - self.mmax  # pos/neg m
@@ -204,9 +199,7 @@ class SteeringVectorInduct(SteeringVector):
 
             Fmn = 0.5
             if m != 0 or n != 0:
-                Fmn *= (1 - (m / sigmn) ** 2) * jn(m, sigmn) ** 2 + (
-                    m / sigmn * jn(m, 0)
-                ) ** 2
+                Fmn *= (1 - (m / sigmn) ** 2) * jn(m, sigmn) ** 2 + (m / sigmn * jn(m, 0)) ** 2
             # else:
             # kmn0 = k * (sign(dz0) * amn - Ma) / chi2
             # p_0 += jn(m, sigmn * gp[0]/ra)[:,newaxis] / \
@@ -234,24 +227,22 @@ class SteeringVectorModeTransformer(SteeringVector):
     #: Channels to be used and their order, so that neighboring mics are
     #: channel neighbors as well (last is neigbor to first).
     #: If left emtpy, mics are just used in their current order.
-    channel_order = CArray(
-        dtype=int, value=array([]), desc="list of mic channels in correct order"
-    )
+    channel_order = CArray(dtype=int, value=array([]), desc='list of mic channels in correct order')
 
     # following lines are currently only workaround as mics trait is needed
     # to check number of channels. this can easily result in buggy behaviour!
-    mics = Delegate("steer")
-    grid = Delegate("steer")
-    env = Delegate("steer")
-    ref = Delegate("steer")
-    steer_type = Delegate("steer")
+    mics = Delegate('steer')
+    grid = Delegate('steer')
+    env = Delegate('steer')
+    ref = Delegate('steer')
+    steer_type = Delegate('steer')
     # internal identifier
     digest = Property(
-        depends_on=["steer.digest", "channel_order"],
+        depends_on=['steer.digest', 'channel_order'],
     )
 
     # internal identifier, use for inverse methods, excluding steering vector type
-    inv_digest = Property(depends_on=["steer.inv_digest", "channel_order"])
+    inv_digest = Property(depends_on=['steer.inv_digest', 'channel_order'])
 
     @cached_property
     def _get_digest(self):
@@ -262,8 +253,8 @@ class SteeringVectorModeTransformer(SteeringVector):
         return digest(self)
 
     # dummy attributes to overwrite SteeringVector attributes
-    r0 = Property(desc="array center to grid distances")
-    rm = Property(desc="all array mics to grid distances")
+    r0 = Property(desc='array center to grid distances')
+    rm = Property(desc='all array mics to grid distances')
 
     def _get_r0(self):
         return None
@@ -279,7 +270,7 @@ class SteeringVectorModeTransformer(SteeringVector):
             array of shape (ngridpts, nmodes) containing the transfer matrix for the given frequency
         """
         temp = self.steer.transfer(f)
-        return fft.fft(temp[:, self.channel_order], None, 1, norm="ortho")
+        return fft.fft(temp[:, self.channel_order], None, 1, norm='ortho')
 
     def steer_vector(self, f, ind=None):
         """
@@ -302,4 +293,4 @@ class SteeringVectorModeTransformer(SteeringVector):
         func = self.steer._steer_funcs_freq[self.steer_type]
         temp = func(self.steer.transfer(f, ind))
 
-        return fft.fft(temp[:, self.channel_order], None, 1, norm="ortho")
+        return fft.fft(temp[:, self.channel_order], None, 1, norm='ortho')

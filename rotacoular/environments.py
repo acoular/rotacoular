@@ -53,7 +53,7 @@ class AxialRotatingFlowEnvironment(UniformFlowEnvironment):
     #: This means that the resulting map will be rotated by the _negative_
     #: angle as opposed to if it is 0.
     #: Defaults to 0.
-    start_angle = Float(0.0, desc="grid correction angle")
+    start_angle = Float(0.0, desc='grid correction angle')
 
     #: Rotational speed of the _medium_ in rps (i.e. if used in VRA context,
     #: this is the negative the rotational speed of the array).
@@ -66,13 +66,11 @@ class AxialRotatingFlowEnvironment(UniformFlowEnvironment):
     #: defaults to 0.001.
     precision = Float(
         1e-3,
-        desc="abort criterion for iteration to find distances; the lower the more precise",
+        desc='abort criterion for iteration to find distances; the lower the more precise',
     )
 
     # internal identifier
-    digest = Property(
-        depends_on=["start_angle", "precision", "ma", "rotational_speed"]
-    )  # ,'fdv'],)
+    digest = Property(depends_on=['start_angle', 'precision', 'ma', 'rotational_speed'])  # ,'fdv'],)
 
     @cached_property
     def _get_digest(self):
@@ -189,7 +187,7 @@ class EnvironmentRot(Environment):
     #: clockwise rotation; defaults to 0."
     rpm = Float(
         0.0,
-        desc="revolutions per minute of the virtual array; negative values for clockwise rotation",
+        desc='revolutions per minute of the virtual array; negative values for clockwise rotation',
     )
 
     #: Aborting criterion for iterative calculation of distances;
@@ -197,12 +195,12 @@ class EnvironmentRot(Environment):
     #: defaults to 0.001.
     precision = Float(
         1e-3,
-        desc="abort criterion for iteration to find distances; the lower the more precise",
+        desc='abort criterion for iteration to find distances; the lower the more precise',
     )
 
     # internal identifier
     digest = Property(
-        depends_on=["rpm", "precision"],
+        depends_on=['rpm', 'precision'],
     )
 
     # traits_view = View(
@@ -289,17 +287,15 @@ class EnvironmentRotFlow(EnvironmentRot):
     """
 
     #: The Mach number, defaults to 0.
-    ma = Float(0.0, desc="flow mach number")
+    ma = Float(0.0, desc='flow mach number')
 
     #: The unit vector that gives the direction of the flow, defaults to
     #: flow in positive z-direction.
-    fdv = CArray(
-        dtype=float64, shape=(3,), value=array((0, 0, 1.0)), desc="flow direction"
-    )
+    fdv = CArray(dtype=float64, shape=(3,), value=array((0, 0, 1.0)), desc='flow direction')
 
     # internal identifier
     digest = Property(
-        depends_on=["rpm", "precision", "ma", "fdv"],
+        depends_on=['rpm', 'precision', 'ma', 'fdv'],
     )
 
     # traits_view = View(
@@ -352,9 +348,7 @@ class EnvironmentRotFlow(EnvironmentRot):
         rmv = gpos[:, :, newaxis] - mpos
         rm = sqrt(sum(rmv * rmv, 0))
 
-        macostheta = (
-            self.ma * sum(rmv.reshape((3, -1)) * fdv[:, newaxis], 0) / rm.reshape(-1)
-        ).reshape(rm.shape)
+        macostheta = (self.ma * sum(rmv.reshape((3, -1)) * fdv[:, newaxis], 0) / rm.reshape(-1)).reshape(rm.shape)
         rm *= 1 / (-macostheta + sqrt(macostheta * macostheta - self.ma * self.ma + 1))
 
         """
@@ -385,14 +379,10 @@ class EnvironmentRotFlow(EnvironmentRot):
                 rmv = gpos_r - mpos
                 rm = sqrt(sum(rmv * rmv, 0))
 
-                macostheta = (
-                    self.ma
-                    * sum(rmv.reshape((3, -1)) * fdv[:, newaxis], 0)
-                    / rm.reshape(-1)
-                ).reshape(rm.shape)
-                rm *= 1 / (
-                    -macostheta + sqrt(macostheta * macostheta - self.ma * self.ma + 1)
+                macostheta = (self.ma * sum(rmv.reshape((3, -1)) * fdv[:, newaxis], 0) / rm.reshape(-1)).reshape(
+                    rm.shape
                 )
+                rm *= 1 / (-macostheta + sqrt(macostheta * macostheta - self.ma * self.ma + 1))
 
                 rel_change = sum(abs(rm - rm_last)) / sum(rm)
                 if rel_change < prec:

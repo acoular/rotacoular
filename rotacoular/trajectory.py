@@ -46,35 +46,33 @@ class AngleTrajectory(Trajectory):
 
     #: Dictionary that assigns discrete time instants (keys) to
     #: sampled angles along the trajectory (values)
-    points = Dict(
-        key_trait=Float, value_trait=Float, desc="sampled angles along the trajectory"
-    )
+    points = Dict(key_trait=Float, value_trait=Float, desc='sampled angles along the trajectory')
 
     # internal identifier
     digest = Property(
         depends_on=[
-            "source.digest",
-            "ntrig",
-            "channel",
-            "rotation",
-            "factor",
-            "__class__",
+            'source.digest',
+            'ntrig',
+            'channel',
+            'rotation',
+            'factor',
+            '__class__',
         ]
     )
 
     #: factor tp multiply rpm with (for slowing down or speeding up virtual rotation)
-    factor = Float(1.0, desc="rpm factor")
+    factor = Float(1.0, desc='rpm factor')
 
     #: Number of triggers per rotation
-    ntrig = Float(1.0, desc="number of triggers per rotation")
+    ntrig = Float(1.0, desc='number of triggers per rotation')
 
     #: Channel which contains the trigger
     #: signal; defaults to -1 (=last channel).
-    channel = Int(-1, desc="channel with trigger signal")
+    channel = Int(-1, desc='channel with trigger signal')
 
     #: Number of revolutions per minute; calculated automatically
     #: from trigger signal
-    rpm = Property(depends_on="digest")
+    rpm = Property(depends_on='digest')
 
     #: Array that is empty if all triggers are plausible (and none are missing).
     #: If one or more triggers are missing, this array contains values between
@@ -84,20 +82,20 @@ class AngleTrajectory(Trajectory):
     #: Note that for one sequence of missing triggers, rpm_check will
     #: contain TWO consecutive entries: one (positive) indicating the
     #: beginning of the disruption and one (negative) indicating its end.
-    rpm_check = Property(depends_on="digest")
+    rpm_check = Property(depends_on='digest')
 
     #: Flag to set counter-clockwise (1) or clockwise (-1) rotation,
     #: defaults to -1.
-    rotation = Int(-1, desc="mathematical direction of rotation")
+    rotation = Int(-1, desc='mathematical direction of rotation')
 
     #:
     invert = Bool(False)
 
     #: Index of first trigger; is set automatically
-    startind = Property(depends_on="digest")
+    startind = Property(depends_on='digest')
 
     # spline data, internal use
-    tck = Property(depends_on="digest")
+    tck = Property(depends_on='digest')
 
     # some local variables, only to be called by getter routines
     _tck = Tuple()
@@ -131,9 +129,7 @@ class AngleTrajectory(Trajectory):
         """
         if self.invert:
             factor = -1
-            add = (
-                4.9  # TODO: this is very crude, and only works iv trigger signal is 5V!
-            )
+            add = 4.9  # TODO: this is very crude, and only works iv trigger signal is 5V!
         else:
             factor = 1
             add = 0
@@ -192,11 +188,7 @@ class AngleTrajectory(Trajectory):
             # find the sudden increase, using min 20 samples distance
             # is arbitrary
             # [ind%1024-ref_ind] can be negative -> take last array values
-            if (
-                trigger[rel_ind] > trimax / 2.0
-                and trigger[rel_ind - ref_ind] < trimax / 10.0
-                and ind - ilastind > 20
-            ):
+            if trigger[rel_ind] > trimax / 2.0 and trigger[rel_ind - ref_ind] < trimax / 10.0 and ind - ilastind > 20:
                 if itrig % ntrig == 0:  # only count every full revolution
                     dind = ind - lastind
 
@@ -210,9 +202,7 @@ class AngleTrajectory(Trajectory):
                         # calculate additional 10 earlier "trigger" points
                         # for better interpolation
                         for iback in range(1, 11):
-                            self.points[startind - iback * dind] = sign_r * (
-                                angle0 - (iback + 1) * dang
-                            )
+                            self.points[startind - iback * dind] = sign_r * (angle0 - (iback + 1) * dang)
 
                     angle0 += dang
 
@@ -228,29 +218,22 @@ class AngleTrajectory(Trajectory):
             # calculate additional 10 later "trigger" points
             # for better interpolation
             for iback in range(1, 11):
-                self.points[lastind + iback * dind] = sign_r * (
-                    angle0 + (iback - 1) * dang
-                )
+                self.points[lastind + iback * dind] = sign_r * (angle0 + (iback - 1) * dang)
             # self._rpm = self.rotation * ( (itrig-1.0) * self.source.sample_freq) \
             #            / (lastind-startind) * 60.0 / ntrig
-            self._rpm = (
-                self.rotation
-                * ((itrig // ntrig - 1.0) * self.source.sample_freq)
-                / (lastind - startind)
-                * 60.0
-            )
+            self._rpm = self.rotation * ((itrig // ntrig - 1.0) * self.source.sample_freq) / (lastind - startind) * 60.0
             t = sorted(self.points.keys())
             xp = array([self.points[i] for i in t]).T
             k = min(3, len(self.points) - 1)
             self._tck = splrep(t, xp, s=0, k=k)
         else:
-            print("No or only one trigger found!")
+            print('No or only one trigger found!')
             self._rpm = 0
             self._tck = splrep([0, 1], [0, 0], s=0, k=1)
 
         self._triggerflag = True
 
-    @on_trait_change("digest")
+    @on_trait_change('digest')
     def _reset_triggerflag(self):
         self._triggerflag = False
 
@@ -332,42 +315,42 @@ class TrajectoryAnglesFromTrigger(Trajectory):
     #: Dictionary that assigns discrete time instants (keys) to
     #: sampled angles along the trajectory (values). Read-only.
     #: TODO: check if this public trait is actually needed.
-    points = Property(depends_on="digest")
+    points = Property(depends_on='digest')
 
     # internal identifier
     digest = Property(
         depends_on=[
-            "trigger.digest",
-            "ntrig",
-            "start_index",
-            "rot_direction",
-            "__class__",
+            'trigger.digest',
+            'ntrig',
+            'start_index',
+            'rot_direction',
+            '__class__',
         ]
     )
 
     # this is needed for varying rotational speed, so that no extrapolation is needed
     #: Index of Trigger to be considered as start index
-    start_index = Int(0, desc="index of trigger to be considered as start")
+    start_index = Int(0, desc='index of trigger to be considered as start')
 
     #: Number of triggers per rotation
-    ntrig = Int(1, desc="number of triggers per rotation")
+    ntrig = Int(1, desc='number of triggers per rotation')
 
     #: Number of revolutions per minute; calculated automatically
     #: from trigger signal
-    rps_average = Property(depends_on="digest")
+    rps_average = Property(depends_on='digest')
 
     #: Index of the first trigger point
-    first_trigger = Property(depends_on="trigger")
+    first_trigger = Property(depends_on='trigger')
 
     #: rotation angle in radians for first trigger position
-    start_angle = Float(0.0, desc="rotation angle for trigger position")
+    start_angle = Float(0.0, desc='rotation angle for trigger position')
 
     #: Flag to set counter-clockwise (1) or clockwise (-1) rotation,
     #: defaults to -1.
-    rot_direction = Int(-1, desc="mathematical direction of rotation")
+    rot_direction = Int(-1, desc='mathematical direction of rotation')
 
     # spline data, internal use
-    tck = Property(depends_on="digest")
+    tck = Property(depends_on='digest')
 
     # some local variables, only to be called by getter routines
     _tck = Tuple()
@@ -407,12 +390,7 @@ class TrajectoryAnglesFromTrigger(Trajectory):
 
         self._points.clear()  # __init__
 
-        self._points.update(
-            {
-                ind: self.rot_direction * 2 * pi * i
-                for i, ind in enumerate(trig_inds[:: self.ntrig])
-            }
-        )
+        self._points.update({ind: self.rot_direction * 2 * pi * i for i, ind in enumerate(trig_inds[:: self.ntrig])})
         # self._points.update(self.add_points) # additional opints that can be set by user, not currently used
 
         self._first_trigger = trig_inds[trig_inds >= 0][0]
@@ -421,16 +399,14 @@ class TrajectoryAnglesFromTrigger(Trajectory):
         # calculate additional 10 earlier "trigger" points
         # for better interpolation
         for iback in range(1, 11):
-            self._points[trig_inds[0] - iback * (trig_inds[1] - trig_inds[0])] = (
-                self.rot_direction * (-2 * pi * iback)
-            )
+            self._points[trig_inds[0] - iback * (trig_inds[1] - trig_inds[0])] = self.rot_direction * (-2 * pi * iback)
 
         # calculate additional 10 later "trigger" points
         # for better interpolation
         for iback in range(1, 11):
-            self._points[trig_inds[-1] + iback * (trig_inds[-1] - trig_inds[-2])] = (
-                self._points[trig_inds[-1]] + self.rot_direction * (2 * pi * iback)
-            )
+            self._points[trig_inds[-1] + iback * (trig_inds[-1] - trig_inds[-2])] = self._points[
+                trig_inds[-1]
+            ] + self.rot_direction * (2 * pi * iback)
 
         t = sorted(self._points.keys())
         xp = array([self._points[i] for i in t]).T
@@ -445,7 +421,7 @@ class TrajectoryAnglesFromTrigger(Trajectory):
 
         self._angles_flag = True
 
-    @on_trait_change("digest")
+    @on_trait_change('digest')
     def _reset_angles_flag(self):
         self._angles_flag = False
 
