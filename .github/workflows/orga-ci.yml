@@ -3,7 +3,7 @@ permissions:
   contents: read
 on:
   pull_request:
-    branches: [ master ]
+    branches: [ main ]
 
 jobs:
   #conda:
@@ -15,7 +15,7 @@ jobs:
   #    contents: read
   #    pull-requests: write
   #  with:
-  #    src_dir: src/spectacoular
+  #    src_dir: src/rottacoular
 
   docs:
     uses: acoular/ci/.github/workflows/docs.yml@main
@@ -23,10 +23,10 @@ jobs:
   linting:
     uses: acoular/ci/.github/workflows/linting.yml@main
 
-  #pypi:
-  #  uses: acoular/ci/.github/workflows/pypi.yml@main
+  pypi:
+    uses: acoular/ci/.github/workflows/pypi.yml@main
 
-  #tests:
-  #  uses: acoular/ci/.github/workflows/tests.yml@main
-  #  with:
-  #    src_dir: src/spectacoular
+  tests:
+    uses: acoular/ci/.github/workflows/tests.yml@main
+    with:
+      src_dir: src/rotacoular
