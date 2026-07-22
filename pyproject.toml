@@ -30,7 +30,7 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
 ]
 dependencies = [
-    'acoular>=25.01,<=26.01',
+    'acoular',
 ]
 maintainers = [
     {name = "Art Pelling", email = "a.pelling@tu-berlin.de"},
@@ -41,18 +41,71 @@ maintainers = [
 ]
 
 [dependency-groups]
-lint = ["ruff==0.14.2"]
+docs = ["acoular-sphinx @ git+https://github.com/acoular/ci.git@sphinx-v1.3#subdirectory=packages/acoular-sphinx"]
+
+lint = ["acoular-ruff @ git+https://github.com/acoular/ci.git@ruff-v1.0"]
+
+tests = [
+    "h5py",
+    "diff_cover",
+    "pylops",
+    "pytest<9.1",  # pytest-cases 3.10.1 breaks with pytest 9.1+
+    "pytest-mock",
+    "pytest-cov",
+    "pytest-regtest",
+    "pytest-cases",
+    "pytest-env",
+    "pytest-profiling",
+    "PyYAML",
+    "sounddevice",
+    "traitsui",
+]
 
 dev = [
+    {include-group = "docs"},
     {include-group = "lint"},
+    {include-group = "tests"},
 ]
 
 [project.urls]
 repository = "https://github.com/acoular/acoular"
 
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rotacoular"]
+
 [tool.hatch.version]
-path = "rotacoular/version.py"
+path = "src/rotacoular/version.py"
+
+
+[tool.ruff]
+extend = ".venv/share/ruff/ruff.acoular.toml"
+extend-exclude = ["docs/source"]
+
+
+[tool.pytest.ini_options]
+testpaths = "tests"
+addopts = "-v --durations=10 --cov-report=html --cov-report=term-missing"
+filterwarnings = [
+    "error", # treat warnings as errors
+    "ignore::pluggy.PluggyTeardownRaisedWarning", # raised internally by pytest-regtest
+    "ignore:numpy.core.multiarray is deprecated*:DeprecationWarning", # raised internally by pylops
+    "ignore:module 'sre_parse' is deprecated:DeprecationWarning", # raised internally by traits
+    "ignore:module 'sre_constants' is deprecated:DeprecationWarning", # raised internally by traits
+    "ignore:The TBB threading layer requires TBB version:numba.core.errors.NumbaWarning", # raised internally by numba
+    "ignore:FNV hashing is not implemented in Numba:UserWarning", # raised internally by numba
+    # Suppress warnings about unclosed files in tables at the end of the tests
+    "ignore:Closing remaining open file*:tables.exceptions.UnclosedFileWarning",
+]
+env = [
+    "OPENBLAS_NUM_THREADS=1",
+]
+
+
+[tool.uv.sources]
+acoular = { git = "https://github.com/acoular/acoular", rev = "d6fd534791ab931d2d3b200714382dcb3cd9f236" }

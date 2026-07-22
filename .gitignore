@@ -30,3 +30,6 @@ examples/benchmark/results/
 docs/source/sg_execution_times.rst
 docs/source/api_ref/generated/
 docs/source/auto_examples/**/*
+docs/_build
+docs/auto_examples
+docs/**/generated

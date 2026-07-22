@@ -1,6 +1,10 @@
 # ------------------------------------------------------------------------------
 # Copyright (c) Acoular Development Team.
 # ------------------------------------------------------------------------------
-__author__ = 'Acoular Development Team'
-__date__ = '30 March 2026'
-__version__ = '26.03'
+"""Extends Acoular for rotating sources.
+
+.. autosummary::
+    :toctree: generated/
+
+    foo
+"""

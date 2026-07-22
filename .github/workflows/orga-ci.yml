@@ -17,11 +17,8 @@ jobs:
   #  with:
   #    src_dir: src/spectacoular
 
-  #docs:
-  #  uses: acoular/ci/.github/workflows/docs.yml@main
-
-  github:
-    uses: acoular/ci/.github/workflows/github.yml@main
+  docs:
+    uses: acoular/ci/.github/workflows/docs.yml@main
 
   linting:
     uses: acoular/ci/.github/workflows/linting.yml@main
