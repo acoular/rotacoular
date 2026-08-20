@@ -30,7 +30,7 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
 ]
 dependencies = [
-    'acoular',
+    "acoular",
 ]
 maintainers = [
     {name = "Art Pelling", email = "a.pelling@tu-berlin.de"},
@@ -108,4 +108,4 @@ env = [
 
 
 [tool.uv.sources]
-acoular = { git = "https://github.com/acoular/acoular", rev = "d6fd534791ab931d2d3b200714382dcb3cd9f236" }
+acoular = { path = "../acoular", editable = true }

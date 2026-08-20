@@ -12,3 +12,4 @@ The following modules are part of Rotacoular:
     :recursive:
 
     foo
+    trigger

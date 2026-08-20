@@ -7,4 +7,7 @@
     :toctree: generated/
 
     foo
+    trigger
 """
+
+from .trigger import EdgeTrigger, TriggerAngle

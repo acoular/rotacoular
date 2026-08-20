@@ -20,8 +20,7 @@ wheels = [
 
 [[package]]
 name = "acoular"
-version = "26.4"
-source = { git = "https://github.com/acoular/acoular?rev=d6fd534791ab931d2d3b200714382dcb3cd9f236#d6fd534791ab931d2d3b200714382dcb3cd9f236" }
+source = { editable = "../acoular" }
 dependencies = [
     { name = "numba" },
     { name = "numpy" },
@@ -29,6 +28,56 @@ dependencies = [
     { name = "scipy" },
     { name = "tables" },
     { name = "traits" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "matplotlib", marker = "extra == 'full'" },
+    { name = "numba" },
+    { name = "numpy" },
+    { name = "pylops", marker = "extra == 'full'" },
+    { name = "scikit-learn" },
+    { name = "scipy", marker = "python_full_version >= '3.11'", specifier = ">=1.16.1" },
+    { name = "sounddevice", marker = "extra == 'full'" },
+    { name = "tables" },
+    { name = "traits", specifier = ">=6.0" },
+]
+provides-extras = ["full"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "acoular-ruff", git = "https://github.com/acoular/ci.git?rev=ruff-v1.0" },
+    { name = "acoular-sphinx", git = "https://github.com/acoular/ci.git?subdirectory=packages%2Facoular-sphinx&rev=sphinx-v1.3" },
+    { name = "diff-cover" },
+    { name = "h5py" },
+    { name = "pylops" },
+    { name = "pytest", specifier = "<9.1" },
+    { name = "pytest-cases" },
+    { name = "pytest-cov" },
+    { name = "pytest-env" },
+    { name = "pytest-mock" },
+    { name = "pytest-profiling" },
+    { name = "pytest-regtest" },
+    { name = "pyyaml" },
+    { name = "sounddevice" },
+    { name = "traitsui" },
+]
+docs = [{ name = "acoular-sphinx", git = "https://github.com/acoular/ci.git?subdirectory=packages%2Facoular-sphinx&rev=sphinx-v1.3" }]
+lint = [{ name = "acoular-ruff", git = "https://github.com/acoular/ci.git?rev=ruff-v1.0" }]
+tests = [
+    { name = "diff-cover" },
+    { name = "h5py" },
+    { name = "pylops" },
+    { name = "pytest", specifier = "<9.1" },
+    { name = "pytest-cases" },
+    { name = "pytest-cov" },
+    { name = "pytest-env" },
+    { name = "pytest-mock" },
+    { name = "pytest-profiling" },
+    { name = "pytest-regtest" },
+    { name = "pyyaml" },
+    { name = "sounddevice" },
+    { name = "traitsui" },
 ]
 
 [[package]]
@@ -2037,7 +2086,7 @@ tests = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "acoular", git = "https://github.com/acoular/acoular?rev=d6fd534791ab931d2d3b200714382dcb3cd9f236" }]
+requires-dist = [{ name = "acoular", editable = "../acoular" }]
 
 [package.metadata.requires-dev]
 dev = [
