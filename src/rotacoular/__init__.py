@@ -6,8 +6,10 @@
 .. autosummary::
     :toctree: generated/
 
+    cyclic
     foo
     trigger
 """
 
 from .trigger import EdgeTrigger, TriggerAngle
+from .cyclic import CyclicScore, PeakRPM, ShortTimeFFTOut

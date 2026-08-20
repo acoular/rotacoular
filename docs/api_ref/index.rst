@@ -11,5 +11,6 @@ The following modules are part of Rotacoular:
     :toctree: generated/
     :recursive:
 
+    cyclic
     foo
     trigger
