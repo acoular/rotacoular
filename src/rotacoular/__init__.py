@@ -12,4 +12,4 @@
 """
 
 from .trigger import EdgeTrigger, TriggerAngle
-from .cyclic import CyclicScore, PeakRPM, ShortTimeFFTOut
+from .cyclic import BlockCyclicScore, CyclicScore, PeakRPM, ShortTimeFFTOut
