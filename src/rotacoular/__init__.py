@@ -8,8 +8,10 @@
 
     cyclic
     foo
+    interpolation
     trigger
 """
 
-from .trigger import EdgeTrigger, TriggerAngle
 from .cyclic import BlockCyclicScore, CyclicScore, PeakRPM, ShortTimeFFTOut
+from .interpolation import RotatingInterpolator, RotatingPlanarInterpolator, RotatingPlanarLinearInterpolator
+from .trigger import EdgeTrigger, TriggerAngle

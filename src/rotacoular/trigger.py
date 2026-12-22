@@ -74,6 +74,9 @@ class TriggerAngle(TimeOut):
     #: Rotation angle at the first trigger event, in radians.
     offset = Float(0.0)
 
+    #: If true, angles decrease for clockwise rotation as viewed from the positive axis end.
+    clockwise = Bool(False)
+
     #: Number of equidistant trigger events per revolution.
     num_per_rev = Int(1)
 
@@ -87,7 +90,7 @@ class TriggerAngle(TimeOut):
     num_samples = Property(depends_on=['source.num_samples', 'decimation_factor'])
 
     #: A unique identifier for the object, based on its properties. (read-only)
-    digest = Property(depends_on=['source.digest', 'offset', 'num_per_rev', 'decimation_factor'])
+    digest = Property(depends_on=['source.digest', 'offset', 'clockwise', 'num_per_rev', 'decimation_factor'])
 
     @cached_property
     def _get_digest(self):
@@ -113,7 +116,8 @@ class TriggerAngle(TimeOut):
 
     def _angle_block(self, sample_positions, trigger_samples, final_sample=None):
         angles = np.empty((sample_positions.size, self.num_channels), dtype=float)
-        angle_step = 2.0 * np.pi / self.num_per_rev
+        direction = -1.0 if self.clockwise else 1.0
+        angle_step = direction * 2.0 * np.pi / self.num_per_rev
         first_sample = 0.0
         last_sample = sample_positions[-1] if final_sample is None else final_sample
 
@@ -146,7 +150,7 @@ class TriggerAngle(TimeOut):
         Yields
         ------
         :class:`numpy.ndarray`
-            Angle blocks with shape (``num``, :attr:`num_channels`).
+            Angle blocks with shape (``num``, :attr:`num_channels`). The final block may be shorter.
         """
         self._validate_traits()
         trigger_samples = [[] for _ in range(self.source.num_channels)]
@@ -158,7 +162,7 @@ class TriggerAngle(TimeOut):
             for channel in range(block.shape[1]):
                 trigger_samples[channel].extend((np.flatnonzero(block[:, channel]) + source_offset).tolist())
             source_offset += block.shape[0]
-            out_index = self._append_ready_samples(trigger_samples, out_index, out, num)
+            out_index = self._append_ready_samples(trigger_samples, out_index, out)
             while len(out) >= num:
                 yield np.asarray(out[:num])
                 del out[:num]
@@ -169,17 +173,11 @@ class TriggerAngle(TimeOut):
         if any(len(channel_samples) < 2 for channel_samples in trigger_samples):
             msg = 'Need at least two trigger samples per channel.'
             raise ValueError(msg)
-        out_index = self._append_ready_samples(
-            trigger_samples,
-            out_index,
-            out,
-            num,
-            final_sample=final_sample,
-        )
-        if out:
-            yield np.asarray(out)
+        self._append_ready_samples(trigger_samples, out_index, out, final_sample=final_sample)
+        for start in range(0, len(out), num):
+            yield np.asarray(out[start : start + num])
 
-    def _append_ready_samples(self, trigger_samples, out_index, out, num, final_sample=None):
+    def _append_ready_samples(self, trigger_samples, out_index, out, final_sample=None):
         if any(len(channel_samples) < 2 for channel_samples in trigger_samples):
             return out_index
         ready_until = final_sample

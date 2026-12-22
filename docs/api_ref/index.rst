@@ -12,5 +12,5 @@ The following modules are part of Rotacoular:
     :recursive:
 
     cyclic
-    foo
+    interpolation
     trigger
