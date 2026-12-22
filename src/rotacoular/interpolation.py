@@ -9,6 +9,7 @@
     RotatingInterpolator
     RotatingPlanarInterpolator
     RotatingPlanarLinearInterpolator
+    RotatingConcentricCircleInterpolator
 """
 
 from abc import abstractmethod
@@ -17,8 +18,11 @@ from itertools import zip_longest
 import numpy as np
 from acoular.base import AcoularBase, SamplesGenerator, TimeOut
 from acoular.microphones import MicGeom
+from scipy.ndimage import spline_filter1d
 from scipy.spatial import Delaunay, QhullError
-from traits.api import CArray, Instance, Property, Range
+from traits.api import CArray, Enum, Instance, Property, Range
+
+from .grids import ConcentricCircleGrid
 
 
 _ROTATION_DEPENDENCIES = [
@@ -29,6 +33,30 @@ _ROTATION_DEPENDENCIES = [
     'axis_point',
     'axis_direction',
 ]
+
+
+def _validate_streams(source, angle_source):
+    """Check that the data stream has one synchronized angle per sample."""
+    if angle_source.num_channels != 1:
+        msg = 'The angle source must have exactly one channel.'
+        raise ValueError(msg)
+    if source.sample_freq != angle_source.sample_freq:
+        msg = 'The sample frequencies of source and angle_source must match.'
+        raise ValueError(msg)
+    sample_count = source.num_samples
+    angle_count = angle_source.num_samples
+    if sample_count >= 0 and angle_count >= 0 and sample_count != angle_count:
+        msg = 'The data and angle streams must have the same number of samples.'
+        raise ValueError(msg)
+
+
+def _paired_blocks(source, angle_source, num):
+    """Yield matching data and angle blocks of up to ``num`` samples."""
+    for samples, angles in zip_longest(source.result(num), angle_source.result(num)):
+        if samples is None or angles is None or len(samples) != len(angles):
+            msg = 'The data and angle streams must have the same number of samples.'
+            raise ValueError(msg)
+        yield samples, angles
 
 
 class RotatingInterpolator(TimeOut):
@@ -91,17 +119,7 @@ class RotatingInterpolator(TimeOut):
         if self.source.num_channels != self.mics.num_mics:
             msg = 'The source channel count must match the number of active physical microphones.'
             raise ValueError(msg)
-        if self.angle_source.num_channels != 1:
-            msg = 'The angle source must have exactly one channel.'
-            raise ValueError(msg)
-        if self.source.sample_freq != self.angle_source.sample_freq:
-            msg = 'The sample frequencies of source and angle_source must match.'
-            raise ValueError(msg)
-        sample_count = self.source.num_samples
-        angle_count = self.angle_source.num_samples
-        if sample_count >= 0 and angle_count >= 0 and sample_count != angle_count:
-            msg = 'The microphone and angle streams must have the same number of samples.'
-            raise ValueError(msg)
+        _validate_streams(self.source, self.angle_source)
 
     @abstractmethod
     def _prepare_interpolation(self, physical, virtual, axis_direction):
@@ -158,12 +176,7 @@ class RotatingInterpolator(TimeOut):
         radial = relative - parallel
         # The radial vector turned 90 degrees in the positive rotation direction.
         tangent = np.cross(direction, relative)
-        sample_blocks = self.source.result(num)
-        angle_blocks = self.angle_source.result(num)
-        for samples, angles in zip_longest(sample_blocks, angle_blocks):
-            if samples is None or angles is None or len(samples) != len(angles):
-                msg = 'The microphone and angle streams must have the same number of samples.'
-                raise ValueError(msg)
+        for samples, angles in _paired_blocks(self.source, self.angle_source, num):
             angles = angles[:, :, np.newaxis].astype(float, copy=False)
             rotated = virtual + (np.cos(angles) - 1.0) * radial + np.sin(angles) * tangent
             yield interpolate(samples, rotated)
@@ -357,3 +370,123 @@ class RotatingPlanarLinearInterpolator(RotatingPlanarInterpolator):
             return np.einsum('...i,...i->...', values, weights)
 
         return interpolate
+
+
+def _ring_indices(angles, count):
+    """Return the lower sample index and fractional offset for each rotated point.
+
+    ``angles`` contains one wrapped angle in radians per row. ``count`` is
+    the number of equidistant points on the ring.
+    """
+    offsets = angles * (count / (2.0 * np.pi))
+    lower = offsets.astype(np.intp)
+    return (lower + np.arange(count)) % count, offsets - lower
+
+
+def _linear_ring(samples, angles):
+    """Blend neighboring points of each sample row at its wrapped angle."""
+    count = samples.shape[1]
+    indices, fraction = _ring_indices(angles, count)
+    left = np.take_along_axis(samples, indices, axis=1)
+    right = np.take_along_axis(samples, (indices + 1) % count, axis=1)
+    return (1.0 - fraction) * left + fraction * right
+
+
+def _cubic_ring(samples, angles):
+    """Evaluate a periodic cubic spline for each sample row at its wrapped angle."""
+    count = samples.shape[1]
+    indices, fraction = _ring_indices(angles, count)
+    coefficients = spline_filter1d(samples, axis=1, mode='grid-wrap')
+    complement = 1.0 - fraction
+    # The four cubic B-spline weights are shared by all points in a row.
+    weights = (
+        complement**3 / 6.0,
+        (4.0 - 6.0 * fraction**2 + 3.0 * fraction**3) / 6.0,
+        (4.0 - 6.0 * complement**2 + 3.0 * complement**3) / 6.0,
+        fraction**3 / 6.0,
+    )
+    return sum(
+        weight * np.take_along_axis(coefficients, (indices + offset) % count, axis=1)
+        for offset, weight in zip((-1, 0, 1, 2), weights, strict=True)
+    )
+
+
+def _fourier_ring(samples, angles):
+    """Shift each sample row by its wrapped angle using Fourier interpolation."""
+    count = samples.shape[1]
+    spectrum = np.fft.rfft(samples, axis=1)
+    spectrum *= np.exp(1j * angles * np.arange(spectrum.shape[1]))
+    if count % 2 == 0:
+        # The unpaired Nyquist term represents a real cosine at fractional shifts.
+        spectrum[:, -1] = spectrum[:, -1].real
+    return np.fft.irfft(spectrum, n=count, axis=1)
+
+
+class RotatingConcentricCircleInterpolator(TimeOut):
+    """Rotate samples on a concentric grid by interpolating each ring in azimuth.
+
+    At output azimuth ``phi``, read the input at ``phi + angle`` on the same
+    ring. Positive angles follow the right-hand rule about the grid normal
+    through its center. Both streams start at the same sample and have the same
+    sampling rate. The input and output data columns follow :attr:`grid` order.
+
+    The linear, periodic cubic spline, and Fourier methods wrap at the seam.
+    Single-point rings pass through unchanged. Cubic and Fourier interpolation
+    can produce values beyond the input range.
+    """
+
+    #: Real-valued data with one column per point in :attr:`grid`.
+    source = Instance(SamplesGenerator)
+
+    #: Single-channel stream of rotation angles in radians.
+    angle_source = Instance(SamplesGenerator)
+
+    #: The common input and output grid. Its center and normal define the rotation axis.
+    grid = Instance(ConcentricCircleGrid)
+
+    #: Periodic interpolation method. The default is ``'linear'``.
+    method = Enum('linear', 'cubic', 'fourier')
+
+    #: Number of output channels, equal to the number of grid points.
+    num_channels = Property(depends_on=['grid.size'])
+
+    #: Identifier for the input streams, grid, and interpolation method.
+    digest = Property(
+        fget=AcoularBase._get_digest, depends_on=['source.digest', 'angle_source.digest', 'grid.digest', 'method']
+    )
+
+    def _get_num_channels(self):
+        """Return the number of grid points, or zero when no grid is assigned."""
+        return 0 if self.grid is None else self.grid.size
+
+    def result(self, num=128):
+        """Yield blocks of interpolated samples in the grid's column order.
+
+        Parameters
+        ----------
+        num : int, optional
+            Number of samples to request from each stream and yield per block.
+            The final block may contain fewer samples. Defaults to 128.
+
+        Yields
+        ------
+        numpy.ndarray
+            Real-valued blocks of shape ``(samples, grid.size)``.
+        """
+        if self.source is None or self.angle_source is None or self.grid is None:
+            msg = 'source, angle_source, and grid are required.'
+            raise ValueError(msg)
+        if self.source.num_channels != self.grid.size:
+            msg = 'The source channel count must match the number of grid points.'
+            raise ValueError(msg)
+        _validate_streams(self.source, self.angle_source)
+
+        interpolate = {'linear': _linear_ring, 'cubic': _cubic_ring, 'fourier': _fourier_ring}[self.method]
+        rings = self.grid.ring_slices
+        for samples, angles in _paired_blocks(self.source, self.angle_source, num):
+            wrapped = angles.astype(float, copy=False) % (2.0 * np.pi)
+            result = np.empty(samples.shape, dtype=float)
+            for ring in rings:
+                values = samples[:, ring]
+                result[:, ring] = values if values.shape[1] == 1 else interpolate(values, wrapped)
+            yield result

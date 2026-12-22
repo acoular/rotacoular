@@ -15,5 +15,10 @@
 
 from .cyclic import BlockCyclicScore, CyclicScore, PeakRPM, ShortTimeFFTOut
 from .grids import ConcentricCircleGrid
-from .interpolation import RotatingInterpolator, RotatingPlanarInterpolator, RotatingPlanarLinearInterpolator
+from .interpolation import (
+    RotatingConcentricCircleInterpolator,
+    RotatingInterpolator,
+    RotatingPlanarInterpolator,
+    RotatingPlanarLinearInterpolator,
+)
 from .trigger import EdgeTrigger, TriggerAngle
