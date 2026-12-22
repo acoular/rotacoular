@@ -7,6 +7,7 @@
     :toctree: generated/
 
     cyclic
+    deconvolution
     foo
     grids
     interpolation
@@ -14,6 +15,7 @@
 """
 
 from .cyclic import BlockCyclicScore, CyclicScore, PeakRPM, ShortTimeFFTOut
+from .deconvolution import BeamformingMapDeconvolver
 from .grids import ConcentricCircleGrid
 from .interpolation import (
     RotatingConcentricCircleInterpolator,

@@ -12,6 +12,7 @@ The following modules are part of Rotacoular:
     :recursive:
 
     cyclic
+    deconvolution
     grids
     interpolation
     trigger
